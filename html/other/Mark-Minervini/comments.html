@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>留言 · 马克·米勒维尼交易系统</title>
+<meta name="description" content="马克·米勒维尼（Mark Minervini）建仓、止损、止盈策略的中文研究笔记，依据《Think &amp; Trade Like a Champion》原文核对，二手资料单独标注。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23F4F7F9'/%3E%3Cpath d='M4 24 L12 14 L18 19 L28 6' stroke='%231D5FA7' stroke-width='3' fill='none'/%3E%3Cpath d='M4 27 H28' stroke='%23BF3B2B' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@waline/client@v3/dist/waline.css"></head>
+<body data-page="comments">
+<a class="skip-link" href="#main">跳到正文</a>
+<header class="masthead">
+<div class="masthead-in">
+<a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span>马克·米勒维尼交易系统</a>
+<nav class="mastnav" aria-label="站点导航"><a href="index.html" data-nav="index">总览</a><a href="entry.html" data-nav="entry">建仓</a><a href="stop.html" data-nav="stop">止损</a><a href="profit.html" data-nav="profit">止盈</a><a href="books.html" data-nav="books">图书</a><a href="comments.html" data-nav="comments" aria-current="page">留言</a>
+<button type="button" class="search-btn" id="search-open" aria-haspopup="dialog">搜索<span class="key-hint">/</span></button>
+</nav>
+</div>
+</header>
+<main id="main" class="books-main comments-main">
+<header class="chapter-head books-head">
+<p class="chapter-kicker">留言 · 交流</p>
+<h1>留言</h1>
+<p class="chapter-meta">对本站规则整理、图书介绍或阅读体验的意见与补充，欢迎留言。评论服务由 Waline 提供。</p>
+</header>
+<div class="sheet comments-sheet">
+<div id="waline"></div>
+</div>
+<script type="module">
+import { init } from 'https://unpkg.com/@waline/client@v3/dist/waline.js';
+init({
+  el: '#waline',
+  reaction: true,
+  serverURL: 'https://comment.traderpuma.com',
+  lang: 'zh-CN',
+  dark: false,
+});
+</script>
+</main>
+<footer class="site-footer">
+<div class="footer-in">
+<p class="disclaimer">本站是对公开资料的整理，不构成投资建议。规则针对美股成长股、只做多，不能直接套用到其他市场。</p>
+<p class="colophon">版权所有 © 2018-2026 比特趋势大作手. 保留所有权利</p>
+</div>
+</footer>
+<div class="search-overlay" id="search-overlay" hidden>
+<div class="search-dialog" role="dialog" aria-modal="true" aria-label="全文搜索">
+<div class="search-bar">
+<input type="search" id="search-input" placeholder="搜索三份总结，如：枢轴点、3R、摊平…" autocomplete="off">
+<button type="button" id="search-close">关闭</button>
+</div>
+<div class="search-results" id="search-results"><p class="search-empty">输入关键词，在全部章节中查找。</p></div>
+</div>
+</div>
+<div class="lightbox" id="lightbox" hidden>
+<button type="button" class="lb-close" id="lb-close" aria-label="关闭放大图">×</button>
+<button type="button" class="lb-prev" id="lb-prev" aria-label="上一张">‹</button>
+<figure class="lb-stage">
+<img id="lb-img" src="" alt="">
+<figcaption id="lb-cap"></figcaption>
+</figure>
+<button type="button" class="lb-next" id="lb-next" aria-label="下一张">›</button>
+<span class="lb-count" id="lb-count"></span>
+</div>
+<script src="assets/search-index.js"></script>
+<script src="assets/app.js"></script>
+<script charset="UTF-8" id="LA_COLLECT" src="//sdk.51.la/js-sdk-pro.min.js"></script>
+<script>if (window.LA) LA.init({id:"1yxI18dBtpOcAN9I",ck:"1yxI18dBtpOcAN9I"})</script>
+</body>
+</html>
