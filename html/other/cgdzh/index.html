@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>炒股的智慧 · 交易理念与买卖点</title>
+<style>
+:root{
+  --page:#f2f0eb;          /* 画布底色 */
+  --card:#ffffff;          /* 幻灯片底色 */
+  --ink:#15181c;           /* 主标题 */
+  --txt:#2c3138;           /* 正文 */
+  --txt-dim:#6d747c;       /* 次要文字 */
+  --txt-faint:#98a0a8;     /* 弱化文字 */
+  --gold:#9a7a32;          /* 强调色（深金，白底可读） */
+  --gold-soft:#c2a468;     /* 线条 / 描边 */
+  --gold-wash:#f6f0e2;     /* 浅金底 */
+  --up:#c9413a;            /* 涨 · 买点 */
+  --up-soft:rgba(201,65,58,.09);
+  --down:#2c8a6e;          /* 跌 · 止损 */
+  --down-soft:rgba(44,138,110,.09);
+  --hair:#e9e5dc;          /* 分隔线 */
+  --line:rgba(154,122,50,.22);
+  --shadow:0 1px 2px rgba(30,26,16,.04), 0 12px 32px -12px rgba(30,26,16,.10);
+  --serif:"Source Han Serif SC","Noto Serif SC","Songti SC",STZhongsong,SimSun,serif;
+  --mono:"DIN Alternate","Bahnschrift",Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--page);overflow:hidden}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  color:var(--txt);
+  -webkit-font-smoothing:antialiased;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(1100px 700px at 82% -12%, rgba(194,164,104,.16), transparent 62%),
+    radial-gradient(900px 600px at -8% 112%, rgba(44,138,110,.07), transparent 60%),
+    linear-gradient(180deg,#f6f4ef 0%,#eeebe4 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.7;
+  background-image:linear-gradient(rgba(30,26,16,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(30,26,16,.035) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(circle at 50% 40%,#000 20%,transparent 78%);
+}
+
+/* ---------- stage ---------- */
+#stage{
+  position:absolute;left:50%;top:50%;width:1280px;height:720px;
+  transform:translate(-50%,-50%) scale(var(--s,1));
+  transform-origin:center center;
+  z-index:2;
+}
+.slide{
+  position:absolute;inset:0;
+  padding:52px 76px 64px;
+  background:var(--card);
+  border-radius:18px;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset, 0 2px 6px rgba(30,26,16,.05), 0 30px 70px -30px rgba(30,26,16,.28);
+  overflow:hidden;
+  opacity:0;visibility:hidden;
+  transform:translateY(22px) scale(.988);
+  transition:opacity .6s ease, transform .7s cubic-bezier(.22,1,.36,1), visibility .6s;
+  display:flex;flex-direction:column;
+}
+/* 幻灯片顶部细金线 */
+.slide::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:3px;
+  background:linear-gradient(90deg,var(--gold),var(--gold-soft) 38%,transparent 78%);
+}
+.slide.on{opacity:1;visibility:visible;transform:none}
+
+/* ---------- common type ---------- */
+.kicker{
+  font-size:13px;letter-spacing:.32em;color:var(--gold);
+  text-transform:uppercase;display:flex;align-items:center;gap:12px;
+  font-weight:700;
+}
+.kicker::after{content:"";height:1px;width:56px;background:linear-gradient(90deg,var(--gold-soft),transparent)}
+h1{
+  font-family:var(--serif);
+  font-weight:700;font-size:64px;line-height:1.15;letter-spacing:.06em;
+  color:var(--ink);
+}
+h1 .thin{color:var(--gold);font-weight:400}
+h2{
+  font-family:var(--serif);
+  font-size:42px;font-weight:700;letter-spacing:.04em;line-height:1.25;color:var(--ink);
+}
+h2 em{font-style:normal;color:var(--gold)}
+.lead{font-size:19px;line-height:1.85;color:#4a5058}
+.small{font-size:15px;line-height:1.7;color:var(--txt-dim)}
+b.hl{color:var(--gold);font-weight:700}
+b.up{color:var(--up);font-weight:700}
+b.down{color:var(--down);font-weight:700}
+.num{font-family:var(--mono);font-weight:700}
+
+/* ---------- animation ---------- */
+[data-a]{opacity:0}
+.slide.on [data-a]{
+  animation:rise .85s cubic-bezier(.22,1,.36,1) forwards;
+  animation-delay:calc(var(--i,0) * 95ms + 130ms);
+}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.slide.on [data-a="fade"]{animation:fade 1s ease forwards;
+  animation-delay:calc(var(--i,0) * 95ms + 130ms)}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes growY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+@keyframes floaty{0%,100%{transform:translateY(-50%) rotate(-3deg)}50%{transform:translateY(calc(-50% - 8px)) rotate(-3deg)}}
+
+/* ---------- progress & chrome ---------- */
+#bar{position:fixed;left:0;top:0;height:3px;width:0;z-index:60;
+  background:linear-gradient(90deg,var(--gold-soft),var(--gold));
+  transition:width .55s cubic-bezier(.22,1,.36,1)}
+#chrome{position:fixed;inset:0;pointer-events:none;z-index:50}
+#pageNo{
+  position:absolute;right:40px;bottom:26px;font-size:13px;letter-spacing:.22em;
+  color:var(--txt-faint);font-family:var(--mono);
+}
+#pageNo b{color:var(--gold);font-size:19px;letter-spacing:0}
+#chapter{
+  position:absolute;left:40px;bottom:26px;font-size:12px;letter-spacing:.26em;
+  color:var(--txt-faint);
+}
+#nav{position:absolute;right:36px;bottom:60px;display:flex;gap:8px;pointer-events:auto;
+  opacity:0;transition:opacity .3s}
+body:hover #nav{opacity:1}
+#nav button{
+  width:34px;height:34px;border-radius:50%;border:1px solid rgba(154,122,50,.28);
+  background:rgba(255,255,255,.9);color:var(--gold);cursor:pointer;font-size:14px;
+  transition:.25s;display:grid;place-items:center;box-shadow:0 2px 8px rgba(30,26,16,.08);
+}
+#nav button:hover{background:var(--gold);color:#fff;border-color:var(--gold)}
+#hint{
+  position:fixed;right:40px;bottom:60px;font-size:12px;color:var(--txt-faint);letter-spacing:.14em;
+  z-index:50;transition:opacity .5s;pointer-events:none;
+}
+
+/* ---------- title slide ---------- */
+.cover{justify-content:center;padding-left:84px;
+  background:linear-gradient(120deg,#ffffff 0%,#ffffff 52%,#fbf8f1 100%)}
+.cover::after{
+  content:"";position:absolute;right:-120px;top:-120px;width:620px;height:620px;border-radius:50%;
+  background:radial-gradient(circle,rgba(194,164,104,.16),transparent 66%);pointer-events:none;
+}
+.cover .rule{width:88px;height:3px;background:var(--gold);margin:20px 0 20px;
+  transform-origin:left;animation:grow 1.1s .5s cubic-bezier(.22,1,.36,1) both}
+.cover h1{font-size:72px;margin-top:10px}
+.cover .sub{margin-top:14px;font-size:20px;color:#5d646c;letter-spacing:.08em}
+.cover-quote{margin-top:26px;font-family:var(--serif);font-size:26px;color:var(--ink);letter-spacing:.04em}
+.cover-meta{margin-top:30px;display:flex;flex-direction:column;gap:11px;font-size:13.5px;color:var(--txt-dim);letter-spacing:.06em}
+.cover-meta div{display:flex;align-items:baseline;gap:14px}
+.cover-meta b{flex:0 0 42px;color:var(--gold);font-size:12px;letter-spacing:.24em;font-weight:700}
+.book{
+  position:absolute;right:74px;top:50%;transform:translateY(-50%) rotate(-3deg);
+  width:266px;border-radius:4px 10px 10px 4px;overflow:hidden;
+  box-shadow:0 34px 60px -22px rgba(60,48,20,.45), 0 0 0 1px rgba(30,26,16,.06);
+  animation:floaty 7s ease-in-out infinite;z-index:2;
+}
+.book img{width:100%;display:block;filter:saturate(.96)}
+.book::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(0,0,0,.30),transparent 14%,transparent 90%,rgba(0,0,0,.18))}
+.deco-chart{position:absolute;right:0;bottom:0;width:640px;height:166px;opacity:.42;pointer-events:none}
+
+/* ---------- section divider ---------- */
+.divider{justify-content:center;align-items:flex-start;
+  background:linear-gradient(115deg,#ffffff 0%,#ffffff 46%,#faf6ec 100%)}
+.divider .bignum{
+  font-family:var(--mono);
+  font-size:190px;line-height:.9;font-weight:700;
+  color:var(--gold-wash);-webkit-text-stroke:1.5px rgba(154,122,50,.34);
+  letter-spacing:.02em;
+}
+.divider h2{font-size:52px;margin-top:-8px;color:var(--ink)}
+.divider::after{
+  content:"";position:absolute;right:-90px;top:50%;transform:translateY(-50%);
+  width:620px;height:620px;border-radius:50%;
+  background:radial-gradient(circle,rgba(194,164,104,.20),transparent 66%);
+  pointer-events:none;
+}
+.divider .en{margin-top:14px;font-size:13px;letter-spacing:.4em;color:var(--txt-faint);text-transform:uppercase}
+.divider .bar{height:3px;background:var(--gold);margin-top:30px;width:420px;
+  transform-origin:left;animation:grow .9s .35s cubic-bezier(.22,1,.36,1) both}
+.divider .pts{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;position:relative;z-index:2}
+.divider .pts span{font-size:14px;padding:7px 16px;border:1px solid rgba(154,122,50,.26);
+  border-radius:20px;color:#5b5140;letter-spacing:.08em;background:rgba(255,255,255,.72)}
+
+/* ---------- layout helpers ---------- */
+.head{display:flex;flex-direction:column;gap:12px;margin-bottom:22px;padding-bottom:16px;
+  border-bottom:1px solid var(--hair);position:relative}
+.head::after{content:"";position:absolute;left:0;bottom:-1px;width:64px;height:2px;background:var(--gold)}
+.body{flex:1;display:flex;gap:44px;min-height:0;align-items:center}
+/* 标题之下的内容整体垂直居中：只在首尾各留一处弹性间距 */
+.slide > .head + *{margin-top:auto}
+.slide > :last-child{margin-bottom:auto}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.col.narrow{flex:0 0 400px}
+
+/* ---------- figure card ---------- */
+.fig{
+  background:linear-gradient(180deg,#ffffff,#fcfbf8);
+  border:1px solid var(--hair);border-radius:12px;
+  padding:10px 12px 8px;overflow:hidden;
+  display:grid;grid-template-rows:minmax(0,1fr) auto;
+  box-shadow:var(--shadow);
+  position:relative;
+}
+.fig img{width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;mix-blend-mode:multiply;display:block}
+.fig .cap{
+  text-align:center;margin-top:5px;padding-top:6px;border-top:1px solid var(--hair);
+  font-size:12px;color:var(--txt-dim);letter-spacing:.14em;
+}
+.figrow{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.figrow .fig{height:288px}
+.figrow.two{grid-template-columns:repeat(2,1fr)}
+.figrow.two .fig{height:352px}
+.figrow.four{grid-template-columns:repeat(2,1fr);gap:26px 30px}
+.figrow.four .fig{height:186px}
+
+/* ---------- cards ---------- */
+.cards{display:grid;gap:16px}
+.cards.c2{grid-template-columns:1fr 1fr}
+.cards.c4{grid-template-columns:repeat(4,1fr)}
+.card{
+  background:linear-gradient(160deg,#ffffff,#fbfaf7);
+  border:1px solid var(--hair);border-radius:12px;padding:20px 20px 18px;
+  position:relative;overflow:hidden;
+  box-shadow:var(--shadow);
+}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--gold-soft)}
+.card.red::before{background:var(--up)}
+.card.green::before{background:var(--down)}
+.card h3{font-size:19px;margin-bottom:9px;color:var(--ink);letter-spacing:.04em}
+.card p{font-size:14px;line-height:1.72;color:#5a6169}
+.card .k{font-family:var(--mono);font-size:12px;color:var(--gold);
+  letter-spacing:.18em;display:block;margin-bottom:8px;font-weight:700}
+.card.big{padding:26px}
+
+/* ---------- quote ---------- */
+.quote{
+  font-family:var(--serif);
+  font-size:34px;line-height:1.6;color:var(--ink);letter-spacing:.03em;
+  border-left:3px solid var(--gold);padding-left:28px;
+}
+.quote small{display:block;font-family:"Microsoft YaHei",sans-serif;font-size:13px;
+  color:var(--txt-faint);margin-top:14px;letter-spacing:.14em}
+.en-quote{font-family:Georgia,"Times New Roman",serif;font-style:italic;color:var(--gold);
+  font-size:26px;letter-spacing:.02em}
+
+/* ---------- lists ---------- */
+.list{display:flex;flex-direction:column;gap:15px}
+.item{display:flex;gap:16px;align-items:flex-start}
+.item .n{
+  flex:0 0 30px;height:30px;border-radius:50%;
+  background:var(--gold-wash);border:1px solid rgba(154,122,50,.28);
+  display:grid;place-items:center;font-size:13px;color:var(--gold);
+  font-family:var(--mono);margin-top:1px;font-weight:700;
+}
+.item .t{font-size:16.5px;line-height:1.7;color:#3c4249}
+.item .t b{color:var(--ink);font-weight:700}
+.item .t span{color:var(--txt-dim);font-size:14px}
+
+/* ---------- big numbers ---------- */
+.stats{display:flex;gap:52px}
+.stat .v{font-family:var(--mono);font-size:56px;line-height:1;
+  color:var(--gold);font-weight:700;letter-spacing:-.01em}
+.stat .v small{font-size:22px;margin-left:2px}
+.stat .l{font-size:13px;color:var(--txt-dim);margin-top:10px;letter-spacing:.12em}
+
+/* ---------- bg chart illustration ---------- */
+.trendline{position:absolute;left:0;bottom:0;width:100%;height:100%;pointer-events:none;opacity:.5}
+
+/* ---------- overview ---------- */
+#menu{
+  position:fixed;inset:0;z-index:80;background:#f7f5f0;
+  display:none;padding:52px 64px;overflow:auto;
+}
+#menu.on{display:block;animation:fadeIn .3s ease}
+#menu h4{font-size:13px;letter-spacing:.35em;color:var(--gold);margin-bottom:26px;font-weight:700}
+#menu .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+#menu .mi{
+  border:1px solid var(--hair);border-radius:10px;padding:13px 14px;cursor:pointer;
+  transition:.2s;background:#fff;
+}
+#menu .mi:hover{border-color:var(--gold-soft);background:var(--gold-wash);transform:translateY(-2px)}
+#menu .mi .no{font-family:var(--mono);font-size:11px;color:var(--gold);letter-spacing:.1em;font-weight:700}
+#menu .mi .ti{font-size:13.5px;color:var(--txt);margin-top:6px;line-height:1.45}
+#menu .mi.cur{border-color:var(--gold);background:var(--gold-wash)}
+
+/* 静态模式：用于截图/打印核对（?static） */
+body.static .slide{transition:none!important}
+body.static [data-a]{animation-duration:.001s!important;animation-delay:0s!important}
+
+/* ---------- misc ---------- */
+.badge{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;letter-spacing:.14em;
+  padding:6px 13px;border-radius:16px;border:1px solid;margin-right:10px;font-weight:700}
+.badge.buy{color:var(--up);border-color:rgba(201,65,58,.38);background:var(--up-soft)}
+.badge.sell{color:var(--down);border-color:rgba(44,138,110,.38);background:var(--down-soft)}
+.dash{height:1px;background:linear-gradient(90deg,var(--line),transparent);margin:22px 0}
+.footnote{position:absolute;left:76px;bottom:22px;font-size:11.5px;color:var(--txt-faint);letter-spacing:.1em}
+.pin{position:absolute;right:0;top:0;font-size:12px;color:var(--txt-faint);letter-spacing:.18em}
+table.matrix{width:100%;border-collapse:collapse;font-size:14.5px}
+table.matrix th{font-size:12px;letter-spacing:.18em;color:var(--gold);text-align:left;
+  padding:0 0 12px;font-weight:700;border-bottom:1px solid rgba(154,122,50,.24)}
+table.matrix td{padding:13px 0;border-bottom:1px solid var(--hair);color:#555c64;line-height:1.6}
+table.matrix td:first-child{color:var(--ink);font-weight:700;width:150px}
+table.matrix td.r{color:var(--down);white-space:nowrap;font-weight:700}
+table.matrix td.g{color:var(--up);white-space:nowrap;font-weight:700}
+
+/* 分隔页：右侧细线走势装饰 */
+.divider .divChart{position:absolute;right:56px;top:50%;transform:translateY(-50%);
+  width:520px;height:260px;opacity:.9;pointer-events:none}
+.divider .divChart path{stroke:var(--gold-soft);stroke-width:1.6;fill:none;opacity:.75}
+.divider .divChart .fill{fill:url(#dgrad);stroke:none}
+
+
+/* 桌面端固定宽度的两个块 */
+.fig-wide{width:820px}
+.cards-wide{max-width:900px}
+
+
+/* 桌面端：结尾页左对齐留白、三列卡片、表格列宽 */
+.slide.cover[data-title^="结语"]{padding-left:84px}
+.cards.c3{grid-template-columns:repeat(3,1fr)}
+.body-stack{flex-direction:column;gap:0;justify-content:center}
+table.matrix th.c-sig{width:190px}
+table.matrix th.c-act{width:210px;text-align:right}
+
+/* ---------- 图片放大查看器（lightbox） ---------- */
+.fig img{cursor:zoom-in}
+.fig::after{
+  content:"⤢";position:absolute;top:8px;right:10px;width:24px;height:24px;border-radius:50%;
+  display:grid;place-items:center;font-size:13px;color:var(--gold);
+  background:rgba(255,255,255,.92);border:1px solid var(--hair);
+  opacity:0;transition:opacity .2s;pointer-events:none;
+}
+.fig:hover::after{opacity:1}
+#lightbox{
+  position:fixed;inset:0;z-index:200;display:none;
+  background:rgba(28,24,16,.88);backdrop-filter:blur(3px);
+}
+#lightbox.on{display:block;animation:fadeIn .22s ease}
+#lightbox .lb-stage{
+  position:absolute;left:0;right:0;top:0;bottom:76px;padding:58px 68px 8px;
+  display:flex;align-items:center;justify-content:center;overflow:auto;
+}
+#lightbox img{
+  max-width:100%;max-height:100%;display:block;
+  background:#fff;border-radius:10px;padding:16px;
+  box-shadow:0 30px 80px -22px rgba(0,0,0,.7);
+  cursor:zoom-in;transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+#lightbox img.zoom{transform:scale(2);cursor:zoom-out}
+#lightbox .lb-cap{
+  position:absolute;left:68px;right:68px;bottom:44px;
+  color:#ece6d8;font-size:13.5px;letter-spacing:.12em;text-align:center;
+}
+#lightbox .lb-count{
+  position:absolute;left:0;right:0;bottom:18px;text-align:center;
+  color:#b3aa98;font-size:12px;letter-spacing:.2em;font-family:var(--mono);
+}
+#lightbox .lb-tip{position:absolute;left:24px;bottom:18px;color:#8f8778;font-size:12px;letter-spacing:.1em}
+#lightbox button{
+  position:absolute;width:42px;height:42px;border-radius:50%;cursor:pointer;
+  border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);
+  color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;transition:.2s;
+}
+#lightbox button:hover{background:var(--gold);border-color:var(--gold)}
+#lightbox .lb-close{top:14px;right:16px}
+#lightbox .lb-prev{left:14px;top:50%;transform:translateY(-50%)}
+#lightbox .lb-next{right:14px;top:50%;transform:translateY(-50%)}
+body.lb-open{overflow:hidden}
+
+/* ---------- 手机 / 小屏：改为纵向滚动布局 ---------- */
+body.mobile{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+body.mobile #stage{position:relative;left:0;top:0;width:100%;height:auto;transform:none;padding:12px 12px 64px;margin:0}
+body.mobile .slide{
+  position:relative;inset:auto;display:none;
+  width:100%;min-height:calc(100vh - 90px);height:auto;
+  padding:26px 20px 30px;border-radius:14px;
+  transform:none;transition:none;opacity:1;visibility:visible;
+}
+body.mobile .slide.on{display:flex}
+body.mobile .head{gap:9px;margin-bottom:16px;padding-bottom:12px}
+body.mobile .kicker{font-size:11.5px;letter-spacing:.22em}
+body.mobile .kicker::after{width:30px}
+body.mobile h1{font-size:38px !important;line-height:1.2}
+body.mobile h2{font-size:26px;line-height:1.3}
+body.mobile .lead{font-size:16px;line-height:1.75}
+body.mobile .small{font-size:14px}
+body.mobile .quote{font-size:21px !important;padding-left:18px}
+body.mobile .quote small{font-size:12px;letter-spacing:.06em}
+body.mobile .en-quote{font-size:19px}
+body.mobile .body{flex-direction:column;gap:18px;align-items:stretch}
+body.mobile .col,body.mobile .col.narrow{flex:1 1 auto !important;width:100%;justify-content:flex-start}
+body.mobile .figrow,
+body.mobile .figrow.two,
+body.mobile .figrow.four{grid-template-columns:1fr;gap:14px}
+body.mobile .fig,body.mobile .figrow .fig,body.mobile .figrow.two .fig,body.mobile .figrow.four .fig{
+  height:auto !important;display:block;padding:10px 10px 8px}
+body.mobile .fig img{height:auto;max-height:none;width:100%}
+body.mobile .fig::after{opacity:1;top:6px;right:8px}
+body.mobile .cards,body.mobile .cards.c2,body.mobile .cards.c4{grid-template-columns:1fr !important;gap:12px}
+body.mobile .card{padding:16px 16px 14px}
+body.mobile .card.big{padding:18px}
+body.mobile .card h3{font-size:17px}
+body.mobile .list{gap:12px}
+body.mobile .item{gap:12px}
+body.mobile .item .t{font-size:15.5px}
+body.mobile .item .t span{font-size:13.5px}
+body.mobile .stats{flex-wrap:wrap;gap:18px 30px}
+body.mobile .stat .v{font-size:38px}
+body.mobile .stat .v small{font-size:16px}
+body.mobile table.matrix{font-size:13px}
+body.mobile table.matrix td{padding:11px 0}
+body.mobile table.matrix td:first-child{width:auto}
+
+body.mobile .fig-wide{width:auto;max-width:100%}
+body.mobile .cards-wide{max-width:none}
+body.mobile .slide *{max-width:100%}
+body.mobile .fig,.body.mobile .card{overflow:hidden}
+
+/* 手机端：解除内联布局，统一单列 */
+body.mobile .slide.cover[data-title^="结语"]{padding-left:20px}
+body.mobile .body-stack{gap:0}
+body.mobile .cards.c3{grid-template-columns:1fr !important}
+/* 卖出清单：表格改卡片 */
+body.mobile table.matrix,body.mobile table.matrix tbody{display:block;width:100%}
+body.mobile table.matrix thead{display:none}
+body.mobile table.matrix tr{
+  display:grid;grid-template-columns:1fr auto;gap:4px 12px;
+  padding:12px 0;border-bottom:1px solid var(--hair);
+}
+body.mobile table.matrix td{display:block;padding:0;border:0;width:auto}
+body.mobile table.matrix td:first-child{grid-column:1 / -1;font-size:15.5px}
+body.mobile table.matrix td:nth-child(2){grid-column:1;font-size:13.5px;color:var(--txt-dim)}
+body.mobile table.matrix td:nth-child(3){grid-column:2;align-self:end;text-align:right;font-size:14px}
+body.mobile .dash{margin:16px 0}
+body.mobile .cover{padding:30px 22px 26px}
+body.mobile .cover h1{font-size:44px !important}
+body.mobile .cover .sub{font-size:16px}
+body.mobile .cover-quote{font-size:21px;margin-top:18px}
+body.mobile .cover-meta{margin-top:22px;gap:9px;font-size:13px}
+body.mobile .book{position:relative;width:176px;margin:26px auto 0;transform:none;animation:none}
+body.mobile .deco-chart,body.mobile .cover::after,body.mobile .divider::after{display:none}
+body.mobile .slide{box-shadow:0 1px 3px rgba(30,26,16,.06), 0 12px 28px -18px rgba(30,26,16,.25)}
+body.mobile .divider{padding:40px 22px}
+body.mobile .divider .bignum{font-size:92px}
+body.mobile .divider h2{font-size:34px}
+body.mobile .divider .bar{width:100%;max-width:240px;margin-top:20px}
+body.mobile .divider .divChart{display:none}
+body.mobile .divider .pts{gap:8px}
+body.mobile .divider .pts span{font-size:13px;padding:6px 13px}
+body.mobile #pageNo{right:16px;bottom:14px;font-size:12px}
+body.mobile #chapter{left:16px;bottom:14px;font-size:11px}
+body.mobile #nav{opacity:1;right:14px;bottom:40px}
+body.mobile #hint{display:none}
+body.mobile #menu{padding:26px 16px 40px}
+body.mobile #menu .grid{grid-template-columns:1fr 1fr;gap:8px}
+body.mobile #menu .mi{padding:11px 12px}
+body.mobile #lightbox .lb-stage{padding:56px 10px 8px;bottom:72px}
+body.mobile #lightbox img{padding:10px;border-radius:8px}
+body.mobile #lightbox .lb-cap{left:12px;right:12px;bottom:42px;font-size:12.5px;letter-spacing:.04em}
+body.mobile #lightbox .lb-nav{top:auto;bottom:12px;transform:none}
+body.mobile #lightbox .lb-prev{left:14px}
+body.mobile #lightbox .lb-next{right:14px}
+body.mobile #lightbox .lb-tip{display:none}
+</style>
+</head>
+<body>
+
+<div id="bar"></div>
+
+<div id="stage">
+
+<!-- 01 cover -->
+<section class="slide cover on" data-title="封面" data-chapter="炒股的智慧">
+  <div class="kicker" data-a style="--i:0">STOCK TRADING WISDOM</div>
+  <h1 data-a style="--i:1">炒股<span class="thin">的</span>智慧</h1>
+  <div class="rule"></div>
+  <div class="sub" data-a style="--i:2">交易理念与买卖点 · 精要总结</div>
+  <div class="cover-quote" data-a style="--i:3">截短亏损，让利润奔跑。</div>
+  <div class="cover-meta" data-a style="--i:4">
+    <div><b>原著</b><span>陈江挺《炒股的智慧：在华尔街炒股为生的体验》</span></div>
+    <div><b>结构</b><span>理念 · 读图 · 买点 · 卖点 · 系统</span></div>
+    <div><b>篇幅</b><span>40 页 · 30 张原书图表</span></div>
+  </div>
+  <div class="book" data-a="fade" style="--i:2"><img src="assets/cover.jpeg" alt="炒股的智慧 封面"></div>
+
+  <svg class="deco-chart" viewBox="0 0 640 240" fill="none">
+    <path d="M0 200 L60 180 L110 192 L160 150 L210 168 L260 120 L310 138 L360 96 L410 112 L470 60 L520 76 L580 30 L640 12"
+      stroke="#9a7a32" stroke-width="2" stroke-linejoin="round"
+      stroke-dasharray="1200" stroke-dashoffset="1200"
+      style="animation:drawLine 3.4s .6s cubic-bezier(.25,.1,.25,1) forwards"/>
+    <g fill="#9a7a32" opacity=".5">
+      <rect x="20" y="212" width="6" height="20"/><rect x="40" y="204" width="6" height="28"/>
+      <rect x="60" y="214" width="6" height="18"/><rect x="90" y="196" width="6" height="36"/>
+      <rect x="120" y="206" width="6" height="26"/><rect x="150" y="186" width="6" height="46"/>
+      <rect x="180" y="198" width="6" height="34"/><rect x="210" y="176" width="6" height="56"/>
+      <rect x="240" y="190" width="6" height="42"/><rect x="270" y="164" width="6" height="68"/>
+      <rect x="300" y="180" width="6" height="52"/><rect x="330" y="152" width="6" height="80"/>
+      <rect x="360" y="168" width="6" height="64"/><rect x="390" y="140" width="6" height="92"/>
+      <rect x="420" y="156" width="6" height="76"/><rect x="450" y="124" width="6" height="108"/>
+      <rect x="480" y="142" width="6" height="90"/><rect x="510" y="112" width="6" height="120"/>
+      <rect x="540" y="130" width="6" height="102"/><rect x="570" y="98" width="6" height="134"/>
+    </g>
+  </svg>
+</section>
+
+<!-- 02 一句话 -->
+<section class="slide" data-title="全书一句话" data-chapter="总纲">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">THE ONE SENTENCE</div>
+    <h2 data-a style="--i:1">炒股的诀窍，尽在<span class="en-quote" style="font-size:34px"> 一句话</span></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <div class="quote" data-a style="--i:2">截短亏损，<br>让利润奔跑！</div>
+      <div class="en-quote" data-a style="--i:3; margin-top:18px">Cut loss short, let profit run.</div>
+      <p class="lead" data-a style="--i:4; margin-top:28px">
+        一见股票情况不对，即刻止损，把它缩得越短越好；<br>
+        一旦有了利润，就必须让利润奔跑，从小利润跑成大利润。
+      </p>
+    </div>
+    <div class="col narrow">
+      <div class="cards" style="gap:14px">
+        <div class="card red" data-a style="--i:3"><span class="k">STEP 01</span><h3>找临界点入场</h3>
+          <p>只在胜算最高的点下注，买点即止损点。</p></div>
+        <div class="card green" data-a style="--i:4"><span class="k">STEP 02</span><h3>不对就走</h3>
+          <p>止损 5%–10%，任何情况下不超过 20%。</p></div>
+        <div class="card" data-a style="--i:5"><span class="k">STEP 03</span><h3>对了就拿住</h3>
+          <p>运动正常就不动，用移动止损一路跟到势尽。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 系统四要素 -->
+<section class="slide" data-title="交易系统的四个要素" data-chapter="总纲">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">SYSTEM</div>
+    <h2 data-a style="--i:1">一个健全可行的操作系统，只有<span class="hl">四件事</span></h2>
+  </div>
+  <div class="cards c4" style="margin-top:6px">
+    <div class="card" data-a style="--i:2"><span class="k">01</span><h3>进点</h3>
+      <p>临界点：公众对股价重新评估的点，此处入场胜算最高。</p></div>
+    <div class="card green" data-a style="--i:3"><span class="k">02</span><h3>止损</h3>
+      <p>进场之前先想清楚：跌到哪里必须走。这是买点的一部分。</p></div>
+    <div class="card green" data-a style="--i:4"><span class="k">03</span><h3>卖点</h3>
+      <p>有利润之后，在哪里离场；危险信号出现时，无条件离场。</p></div>
+    <div class="card red" data-a style="--i:5"><span class="k">04</span><h3>风险</h3>
+      <p>每手应承担的风险：单笔只下本金的一小部分。</p></div>
+  </div>
+  <div class="dash" data-a style="--i:6"></div>
+  <div class="stats" data-a style="--i:7">
+    <div class="stat"><div class="v">10<small>%</small></div><div class="l">每手不超过本金</div></div>
+    <div class="stat"><div class="v">5–8<small>%</small></div><div class="l">初学者的止损幅度</div></div>
+    <div class="stat"><div class="v">20<small>%</small></div><div class="l">止损的绝对上限</div></div>
+    <div class="stat"><div class="v">3–5</div><div class="l">同时跟踪的股票数</div></div>
+  </div>
+  <div class="quote" data-a style="--i:8; font-size:24px;margin-top:52px">
+    系统不是预测，而是事先想好每一种情况怎么办。
+    <small>情况对，怎么加码？加多少？情况不对，怎么减磅？全出局还是局部减磅？</small>
+  </div>
+</section>
+
+<!-- 04 懒人版方案 -->
+<section class="slide" data-title="一份照做就行的方案" data-chapter="总纲">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">2016 再版 · 具体建议</div>
+    <h2 data-a style="--i:1">若您不想研究太多，就照这<span class="hl">四条</span>办</h2>
+  </div>
+  <div class="body" style="gap:34px">
+    <div class="col">
+      <div class="list">
+        <div class="item" data-a style="--i:2"><div class="n">1</div><div class="t">
+          <b>只买 250 天均线以上的股票</b><br><span>最好在股价从 250 天均线之下穿越到之上时买入。</span></div></div>
+        <div class="item" data-a style="--i:3"><div class="n">2</div><div class="t">
+          <b>进股后给个 5%–8% 的止损</b><br><span>止损是买点的一部分，进场前就想好。</span></div></div>
+        <div class="item" data-a style="--i:4"><div class="n">3</div><div class="t">
+          <b>只要股价在均线之上，坐等</b><br><span>一旦再回碰 250 天均线，卖掉。</span></div></div>
+        <div class="item" data-a style="--i:5"><div class="n">4</div><div class="t">
+          <b>每手不要下超过本金的 10%</b><br><span>中心思想：牛市抓中间一段，熊市避开。</span></div></div>
+      </div>
+    </div>
+    <div class="col narrow" style="flex:0 0 430px">
+      <div class="fig" data-a style="--i:3; height:352px">
+        <img src="assets/fig2-9.jpeg" alt="平均线">
+        <div class="cap">图 2－9　平均线：200 天看长期，50 天看中期</div>
+      </div>
+      <p class="small" data-a style="--i:6; margin-top:52px">
+        规矩就是规矩，按既定方针办。您永远不知股价会跌多低，也不知它会升多高。赚钱慢慢来。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 05 divider 理念 -->
+<section class="slide divider" data-title="一 · 交易理念" data-chapter="第一部分">
+  <div class="bignum" data-a style="--i:0">01</div>
+  <h2 data-a style="--i:1">交易理念</h2>
+  <div class="en" data-a style="--i:2">PRINCIPLES</div>
+  <svg class="divChart" viewBox="0 0 520 260" fill="none">
+    <defs><linearGradient id="dgrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9a86a" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#c9a86a" stop-opacity="0"/></linearGradient></defs>
+    <path class="fill" d="M0 210 L60 190 L110 200 L160 160 L210 176 L260 128 L310 146 L360 100 L410 118 L470 64 L520 40 L520 260 L0 260 Z"/>
+    <path d="M0 210 L60 190 L110 200 L160 160 L210 176 L260 128 L310 146 L360 100 L410 118 L470 64 L520 40"/>
+  </svg>
+  <div class="bar"></div>
+  <div class="pts" data-a style="--i:3">
+    <span>败而不倒</span><span>概率游戏</span><span>顺势而行</span><span>保本第一</span><span>等待的艺术</span><span>四条大忌</span>
+  </div>
+</section>
+
+<!-- 06 败而不倒 -->
+<section class="slide" data-title="败而不倒，追求卓越" data-chapter="理念 01">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">PRINCIPLE 01</div>
+    <h2 data-a style="--i:1">败而不倒，<em>追求卓越</em></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <p class="lead" data-a style="--i:2">
+        投机的精华可以浓缩成两句话——<b class="hl">败而不倒</b>，<b class="hl">追求卓越</b>。
+        本钱没了，你就倒了；无论有什么好机会，没有本钱的生意人只能是旁观者。
+      </p>
+      <div class="quote" data-a style="--i:3; font-size:26px;margin-top:26px">
+        华尔街最通行的译法：<br>“资本保存”与“恒久利润”。
+        <small>资本保存 = 败而不倒　｜　恒久利润 = 不断盈利 + 挣大钱</small>
+      </div>
+    </div>
+    <div class="col" style="flex:0 0 460px">
+      <div class="cards" style="gap:14px">
+        <div class="card green" data-a style="--i:3"><span class="k">CAPITAL</span><h3>资本保存</h3>
+          <p>做到保本只有两条路：快速止损；别一次下注太多。</p></div>
+        <div class="card" data-a style="--i:4"><span class="k">PROFIT</span><h3>不断盈利</h3>
+          <p>难的是“不断”二字。忍耐、等待，只在运动符合入场条件时才入场。</p></div>
+        <div class="card red" data-a style="--i:5"><span class="k">BIG</span><h3>挣大钱</h3>
+          <p>亏时亏小钱，赚时赚大钱。对的时候要敢加注。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 概率 -->
+<section class="slide" data-title="炒股是概率游戏" data-chapter="理念 02">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">PRINCIPLE 02</div>
+    <h2 data-a style="--i:1">把胜率从 50% 提到 <em>60%、70%</em>，然后小注久赌</h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <div class="list">
+        <div class="item" data-a style="--i:2"><div class="n">A</div><div class="t">
+          <b>提高胜率</b><br><span>靠观察与研究，把每次入场的获胜概率从 50% 提高到 60%，甚至 70%。</span></div></div>
+        <div class="item" data-a style="--i:3"><div class="n">B</div><div class="t">
+          <b>控制注码</b><br><span>每次只下本金的小部分。新手把本金分成 6–8 份，每次下一份。</span></div></div>
+        <div class="item" data-a style="--i:4"><div class="n">C</div><div class="t">
+          <b>亏小赢大</b><br><span>赢面 60% 下小注，赢面 80% 就加注——从 10% 提到 30% 甚至 50%。</span></div></div>
+      </div>
+      <p class="small" data-a style="--i:5; margin-top:24px">
+        说到底，我差不多等于在开赌场：每次入场胜率超过 50%，而且只下小注，所以我久赌必赢。
+      </p>
+    </div>
+    <div class="col" style="flex:0 0 470px;justify-content:center">
+      <div class="card big" data-a style="--i:3">
+        <span class="k">WHY SMALL BETS</span>
+        <p style="font-size:15px;line-height:2;color:#4a5058">
+          本金 10000 元，亏 50% 剩 5000；<br>
+          要从 5000 回到 10000，必须赚 <b class="up">100%</b>。<br>
+          100% 的路，比 50% 长得多。
+        </p>
+        <div class="dash" style="margin:18px 0"></div>
+        <div class="stats">
+          <div class="stat"><div class="v" style="font-size:40px">50<small>%</small></div><div class="l">亏损</div></div>
+          <div class="stat"><div class="v" style="font-size:40px">100<small>%</small></div><div class="l">回本需要</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 顺势 -->
+<section class="slide" data-title="顺势而行，不测势而行" data-chapter="理念 03">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">PRINCIPLE 03</div>
+    <h2 data-a style="--i:1">测势入市，<em>顺势而行</em></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <div class="quote" data-a style="--i:2; font-size:25px">
+        “炒股的诀窍便是在牛市中全力投入，在牛市结束或接近结束的时候卖掉你的所有股票。”<small>—— 利物莫</small>
+      </div>
+      <div class="list" style="margin-top:30px">
+        <div class="item" data-a style="--i:3"><div class="n">1</div><div class="t">
+          <b>股市像羊群</b><br><span>牛市时大多数股票升，熊市时大多数股票跌。大市不好，别买任何股票。</span></div></div>
+        <div class="item" data-a style="--i:4"><div class="n">2</div><div class="t">
+          <b>不做预测，做应对</b><br><span>预测之后才入股；一旦持有，就按“情况对怎么加、不对怎么减”执行。</span></div></div>
+        <div class="item" data-a style="--i:5"><div class="n">3</div><div class="t">
+          <b>不抄底，不猜顶</b><br><span>股市从来不会错，会出错的只有你自己。</span></div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:0 0 430px">
+      <div class="fig" data-a style="--i:3; height:365px">
+        <img src="assets/fig2-14.jpeg" alt="股票运动的四个时期">
+        <div class="cap">图 2－14　蓄劲期 · 爬坡期 · 疲劳期 · 下坡期</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 保本 -->
+<section class="slide" data-title="保本第一，亏小钱" data-chapter="理念 04">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">PRINCIPLE 04</div>
+    <h2 data-a style="--i:1">赚钱的先决条件，是<em>不亏钱</em></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <div class="list">
+        <div class="item" data-a style="--i:2"><div class="n">1</div><div class="t">
+          <b>分层下注</b><br><span>打算买 1000 股，先买 200 股试水；走势符合预期再加 400，再买足。</span></div></div>
+        <div class="item" data-a style="--i:3"><div class="n">2</div><div class="t">
+          <b>问自己睡得着吗</b><br><span>对某只股票担忧到睡不着，就是承担了太大的风险，卖掉一部分为止。</span></div></div>
+        <div class="item" data-a style="--i:4"><div class="n">3</div><div class="t">
+          <b>把止损点放在入场当天最低点</b><br><span>买点选得对，股票开始上升，它不该跌回你当天入场的最低点。</span></div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:0 0 440px">
+      <div class="card big" data-a style="--i:3; background:linear-gradient(160deg,rgba(201,65,58,.07),rgba(255,255,255,0));border-color:rgba(201,65,58,.24)">
+        <span class="k" style="color:var(--up)">STOP LOSS</span>
+        <h3 style="font-size:24px;margin-bottom:14px">止损的三条铁律</h3>
+        <p style="font-size:15px;line-height:2.1;color:#4a5058">
+          ① 10 元买入，止损先定 <b class="down">9 元</b>（10%）<br>
+          ② 涨到 12 元，止损上移到 <b class="up">11 元</b> —— 保本<br>
+          ③ 任何情况下，止损不超过 <b class="down">20%</b>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 等待 -->
+<section class="slide" data-title="等待，是炒手的主要工作" data-chapter="理念 05">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">PRINCIPLE 05</div>
+    <h2 data-a style="--i:1">等待，是炒手的<em>主要工作</em></h2>
+  </div>
+  <div class="body">
+    <div class="col" style="flex:0 0 520px">
+      <div class="quote" data-a style="--i:2; font-size:26px">
+        看过狮子是怎样捕猎的吗？它耐心地等待猎物，只有在时机及取胜机会都适合的时候，才从草丛中跳出来。
+        <small>成功的炒手绝不为炒股而炒股</small>
+      </div>
+    </div>
+    <div class="col">
+      <div class="cards" style="gap:15px">
+        <div class="card" data-a style="--i:3"><span class="k">01</span><h3>钱闲着很难受，但必须忍</h3>
+          <p>大环境不适合的时候，就算看到很吸引人的临界点，也不要动。</p></div>
+        <div class="card" data-a style="--i:4"><span class="k">02</span><h3>甘于做孤独者</h3>
+          <p>随大流，你就会在高点入市、低点出市。成功的投资者常做和大众不同的事。</p></div>
+        <div class="card" data-a style="--i:5"><span class="k">03</span><h3>该走时，不要迟疑</h3>
+          <p>在铁轨上漫步，见到火车冲来就闪开；待火车离去，你随时可以重上铁道。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 四条大忌 -->
+<section class="slide" data-title="四条大忌" data-chapter="理念 06">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">PRINCIPLE 06 · DON'TS</div>
+    <h2 data-a style="--i:1">让你亏大钱的，往往是这<em>四件事</em></h2>
+  </div>
+  <div class="cards c4" style="margin-top:8px">
+    <div class="card green" data-a style="--i:2"><span class="k">✕ 01</span><h3>向下摊平</h3>
+      <p>买错就认错。摊平是把平均价降低、把风险升高的破产捷径。第一手没利润，别加第二手。</p></div>
+    <div class="card green" data-a style="--i:3"><span class="k">✕ 02</span><h3>爱上股票</h3>
+      <p>研究越深越容易产生感情。股票升是应该的、跌是暂时的——这就是灾难的开始。</p></div>
+    <div class="card green" data-a style="--i:4"><span class="k">✕ 03</span><h3>频繁交易</h3>
+      <p>股市不是每天都有机会。每天都有 70% 胜算的交易机会，是骗人的。</p></div>
+    <div class="card green" data-a style="--i:5"><span class="k">✕ 04</span><h3>跟朋友走</h3>
+      <p>他可以带你买，却不会带你卖。跟着股市走，别跟着朋友走。</p></div>
+  </div>
+  <div class="dash" data-a style="--i:6"></div>
+  <p class="small" data-a style="--i:7">
+    还有两条：别把“股价很低了”当成买的理由，别把“股价很高了”当成卖的理由。你永远不知道它会跌多低、升多高。
+  </p>
+</section>
+
+<!-- 12 divider 读图 -->
+<section class="slide divider" data-title="二 · 读懂图" data-chapter="第二部分">
+  <div class="bignum" data-a style="--i:0">02</div>
+  <h2 data-a style="--i:1">读懂图，才看得见临界点</h2>
+  <div class="en" data-a style="--i:2">READING THE CHART</div>
+  <svg class="divChart" viewBox="0 0 520 260" fill="none">
+    <defs><linearGradient id="dgrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9a86a" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#c9a86a" stop-opacity="0"/></linearGradient></defs>
+    <path class="fill" d="M0 210 L60 190 L110 200 L160 160 L210 176 L260 128 L310 146 L360 100 L410 118 L470 64 L520 40 L520 260 L0 260 Z"/>
+    <path d="M0 210 L60 190 L110 200 L160 160 L210 176 L260 128 L310 146 L360 100 L410 118 L470 64 L520 40"/>
+  </svg>
+  <div class="bar"></div>
+  <div class="pts" data-a style="--i:3"><span>升势 / 跌势 / 无势</span><span>支撑与阻力</span><span>双肩与头肩</span><span>平均线</span><span>正常运动</span></div>
+</section>
+
+<!-- 13 三种走势 -->
+<section class="slide" data-title="三种走势" data-chapter="读图 01">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">CHART 01</div>
+    <h2 data-a style="--i:1">先分清：<em>升势、跌势、无势</em></h2>
+  </div>
+  <div class="figrow" style="margin-top:4px">
+    <div class="fig" data-a style="--i:2"><img src="assets/fig2-1.jpeg" alt="升势">
+      <div class="cap">图 2－1　升势：一浪高过一浪</div></div>
+    <div class="fig" data-a style="--i:3"><img src="assets/fig2-2.jpeg" alt="跌势">
+      <div class="cap">图 2－2　跌势：一浪低过一浪</div></div>
+    <div class="fig" data-a style="--i:4"><img src="assets/fig2-3.jpeg" alt="无势">
+      <div class="cap">图 2－3　无势：方向不明，不宜炒作</div></div>
+  </div>
+  <div class="dash" data-a style="--i:5; margin-top:44px"></div>
+  <div class="cards c3" data-a style="--i:6">
+    <div class="card red"><h3>升势的量：涨时放量，回调缩量</h3>
+      <p>升势开始时买主多过卖主，交易量放大；获利回吐时卖压不大，交易量减少。</p></div>
+    <div class="card green"><h3>跌势的量：没有特色</h3>
+      <p>买主消失，不大的卖压就能让股价往下走。下跌中的反弹靠不住。</p></div>
+    <div class="card green"><h3>无势：不该碰</h3>
+      <p>买卖力量基本平衡，方向不明。一只无势的股票通常不适合炒作。</p></div>
+  </div>
+</section>
+
+<!-- 14 支撑阻力 -->
+<section class="slide" data-title="支撑线与阻力线" data-chapter="读图 02">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">CHART 02</div>
+    <h2 data-a style="--i:1">支撑与阻力：<em>角色会互换</em></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <p class="lead" data-a style="--i:2">
+        把最高点相连成阻力线，最低点相连成支撑线。股价升到阻力线时卖主多，跌到支撑线时买主多。
+      </p>
+      <div class="list" style="margin-top:26px">
+        <div class="item" data-a style="--i:3"><div class="n">1</div><div class="t">
+          <b>阻力线一旦被突破，就成了新的支撑线</b><br><span>突破后应该继续升；跌回阻力线之下，就是假信号。</span></div></div>
+        <div class="item" data-a style="--i:4"><div class="n">2</div><div class="t">
+          <b>支撑线一旦被跌破，就成了新的阻力线</b><br><span>原先“底价”的概念被粉碎，解套盘会变成卖压。</span></div></div>
+        <div class="item" data-a style="--i:5"><div class="n">3</div><div class="t">
+          <b>最有用的两个概念</b><br><span>从心理上最容易解释，在实际中也最为有效。</span></div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:0 0 450px">
+      <div class="fig" data-a style="--i:2; height:370px">
+        <img src="assets/fig2-4.jpeg" alt="支撑线与阻力线">
+        <div class="cap">图 2－4　阻力线 · 支撑线</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 双肩头肩 -->
+<section class="slide" data-title="双肩图与头肩图" data-chapter="读图 03">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">CHART 03</div>
+    <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+      <h2 data-a style="--i:1">正双肩给卖点，倒头肩给买点</h2>
+      <div data-a style="--i:2">
+        <span class="badge sell">卖出信号</span><span class="badge buy">买入信号</span>
+      </div>
+    </div>
+  </div>
+  <div class="figrow four" style="margin-top:2px">
+    <div class="fig" data-a style="--i:3"><img src="assets/fig2-5.jpeg" alt="正双肩">
+      <div class="cap">图 2－5　正双肩</div></div>
+    <div class="fig" data-a style="--i:4"><img src="assets/fig2-6.jpeg" alt="正头肩">
+      <div class="cap">图 2－6　正头肩</div></div>
+    <div class="fig" data-a style="--i:5"><img src="assets/fig2-7.jpeg" alt="倒双肩">
+      <div class="cap">图 2－7　倒双肩</div></div>
+    <div class="fig" data-a style="--i:6"><img src="assets/fig2-8.jpeg" alt="倒头肩">
+      <div class="cap">图 2－8　倒头肩（突破点 = 买点）</div></div>
+  </div>
+  <div class="dash" data-a style="--i:7; margin-top:22px"></div>
+  <p class="lead" data-a style="--i:8; font-size:16px">
+    两次冲高都过不去，市场对该价位的看法就变了；把图倒过来看，就是买的信息。
+    <b class="hl">穿越突破点之后能不能继续走</b>，是判断真假的唯一标准。
+  </p>
+</section>
+
+<!-- 16 平均线 -->
+<section class="slide" data-title="平均线" data-chapter="读图 04">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">CHART 04</div>
+    <h2 data-a style="--i:1">平均线：判断走势的<em>基准线</em></h2>
+  </div>
+  <div class="body">
+    <div class="col" style="flex:0 0 520px">
+      <div class="fig" data-a style="--i:2; height:352px">
+        <img src="assets/fig2-9.jpeg" alt="平均线">
+        <div class="cap">图 2－9　10 天平均线 · 200 天平均线</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="cards" style="gap:14px">
+        <div class="card" data-a style="--i:3"><h3>200 天看长期 · 50 天看中期</h3>
+          <p>天数越多，平均线转折越平缓。50 天以下的均线参考价值不高。</p></div>
+        <div class="card red" data-a style="--i:4"><h3>不买 200 天均线之下的股票</h3>
+          <p>做短线时例外。正常升势里，股价应在 200 天均线之上波动。</p></div>
+        <div class="card green" data-a style="--i:5"><h3>跌破均线 = 提问</h3>
+          <p>这个走势会继续吗？是不是结束的时候？均线是股价走势的标志。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 综合看图 -->
+<section class="slide" data-title="一张图看懂买卖点" data-chapter="读图 05">
+  <div class="head" style="margin-bottom:18px">
+    <div class="kicker" data-a style="--i:0">CHART 05</div>
+    <h2 data-a style="--i:1">一张图，标出了<span class="hl">全部的买卖点</span></h2>
+  </div>
+  <div class="fig fig-wide" data-a style="--i:2; height:340px;margin:0 auto">
+    <img src="assets/fig2-13.jpeg" alt="综合买卖点图">
+    <div class="cap">图 2－13　买入点 · 加股 · 卖出 · 重新买入</div>
+  </div>
+  <div class="cards c4" data-a style="--i:4; margin-top:48px">
+    <div class="card red"><h3>买入点</h3><p>突破横盘区上沿，成交量放大。</p></div>
+    <div class="card red"><h3>加股</h3><p>升势正常，回调结束再上台阶。</p></div>
+    <div class="card green"><h3>卖出</h3><p>支撑线失守，升势结束。</p></div>
+    <div class="card red"><h3>重新买入</h3><p>跌完一轮，重新突破前高。</p></div>
+  </div>
+</section>
+
+<!-- 18 正常运动 -->
+<section class="slide" data-title="什么是股票的正常运动" data-chapter="读图 06">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">CHART 06</div>
+    <h2 data-a style="--i:1">判断股票是否处于<em>正常运动</em></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <div class="fig" data-a style="--i:2; height:350px">
+        <img src="assets/fig3-1.jpeg" alt="正常升势">
+        <div class="cap">图 3－1　20 → 27 → 24 → 35：进两步、退一步</div>
+      </div>
+    </div>
+    <div class="col" style="flex:0 0 470px">
+      <div class="list">
+        <div class="item" data-a style="--i:3"><div class="n">1</div><div class="t"><b>上冲放量，回调缩量</b><br><span>回调时量比上冲时明显减少，属正常获利回吐，不要卖。</span></div></div>
+        <div class="item" data-a style="--i:4"><div class="n">2</div><div class="t"><b>每次上冲比上次更猛</b><br><span>收复失地很快，冲到新的高度。</span></div></div>
+        <div class="item" data-a style="--i:5"><div class="n">3</div><div class="t"><b>整体走在 200 天均线之上</b><br><span>大势清楚，就拿住。</span></div></div>
+        <div class="item" data-a style="--i:6"><div class="n">4</div><div class="t"><b>突然大起大落 = 危险信号</b><br><span>正常上升中没有过的现象，一旦出现，先脱手。</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 divider 买点 -->
+<section class="slide divider" data-title="三 · 买点" data-chapter="第三部分">
+  <div class="bignum" data-a style="--i:0">03</div>
+  <h2 data-a style="--i:1">何时买股票</h2>
+  <div class="en" data-a style="--i:2">WHERE TO BUY</div>
+  <svg class="divChart" viewBox="0 0 520 260" fill="none">
+    <defs><linearGradient id="dgrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9a86a" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#c9a86a" stop-opacity="0"/></linearGradient></defs>
+    <path class="fill" d="M0 210 L60 190 L110 200 L160 160 L210 176 L260 128 L310 146 L360 100 L410 118 L470 64 L520 40 L520 260 L0 260 Z"/>
+    <path d="M0 210 L60 190 L110 200 L160 160 L210 176 L260 128 L310 146 L360 100 L410 118 L470 64 L520 40"/>
+  </svg>
+  <div class="bar"></div>
+  <div class="pts" data-a style="--i:3"><span>选买点 = 选止损点</span><span>突破前高</span><span>突破阻力</span><span>支撑反弹</span><span>假跌破</span><span>选股三步</span></div>
+</section>
+
+<!-- 20 买点总原则 -->
+<section class="slide" data-title="买点的总原则" data-chapter="买点 · 原则">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">BUY · PRINCIPLE</div>
+    <h2 data-a style="--i:1">选买点，最重要的其实是<em>选止损点</em></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <p class="lead" data-a style="--i:2">
+        在你进场之前，必须很清楚：若股票的运动和你的预期不合，你必须在何点止损离场。
+        换句话说，你在投资做生意，不要老想能赚多少，首先应该清楚<b class="hl">自己能亏得起多少</b>。
+      </p>
+      <div class="quote" data-a style="--i:3; font-size:24px;margin-top:26px">
+        什么是“临界点”？<br>水在 100℃ 变成蒸汽——这就是水的临界点。
+        <small>在股票上，这些点是公众对股价重新评估的点，入场的获胜概率最高。</small>
+      </div>
+    </div>
+    <div class="col" style="flex:0 0 430px">
+      <div class="card big" data-a style="--i:3">
+        <span class="k">买股票的三点依据</span>
+        <p style="font-size:15px;line-height:2.1;color:#4a5058">
+          ① 基本面分析<br>
+          ② 技术分析<br>
+          ③ 大市走向
+        </p>
+        <div class="dash" style="margin:16px 0"></div>
+        <p style="font-size:14px;line-height:1.8;color:#6d747c">
+          无论哪一种，只要做得好都能有结果。作者本人以技术分析为主：只选入场时胜算最大的点。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 21 买点1 -->
+<section class="slide" data-title="买点① 升势中突破前一波峰" data-chapter="买点 01">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">BUY 01 · FIG 4-1</div>
+    <h2 data-a style="--i:1">升势中，<em>越过前一波峰</em>就是买点</h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <div class="fig" data-a style="--i:2; height:370px">
+        <img src="assets/fig4-1.jpeg" alt="升势中的入场点">
+        <div class="cap">图 4－1　A 波峰 · B 波谷 · 入场点</div>
+      </div>
+    </div>
+    <div class="col" style="flex:0 0 470px">
+      <div class="list">
+        <div class="item" data-a style="--i:3"><div class="n">1</div><div class="t">
+          <b>假设 A = 15 元，B = 13 元</b><br><span>股价越过 A 点，好的买入点就是 15.10 元或 15.50 元。</span></div></div>
+        <div class="item" data-a style="--i:4"><div class="n">2</div><div class="t">
+          <b>止损：14 元 或 13 元</b><br><span>看你对风险的承受力。但无论如何，<b class="down">跌穿 B 点必须走人</b>。</span></div></div>
+        <div class="item" data-a style="--i:5"><div class="n">3</div><div class="t">
+          <b>为什么？</b><br><span>正常升势应一浪高过一浪。越过 A 却随即击穿 B，升势已被暂时否定。</span></div></div>
+      </div>
+      <div class="dash" data-a style="--i:6"></div>
+      <p class="small" data-a style="--i:7">升到 16.50 元，可把卖出价定在 15.50 元 —— 先保本。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 22 买点2 -->
+<section class="slide" data-title="买点② 突破阻力线" data-chapter="买点 02">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">BUY 02 · FIG 4-2</div>
+    <h2 data-a style="--i:1">突破阻力线买入，<em>跌回就是假信号</em></h2>
+  </div>
+  <div class="body">
+    <div class="col" style="flex:0 0 520px">
+      <div class="fig" data-a style="--i:2; height:365px">
+        <img src="assets/fig4-2.jpeg" alt="阻力线上的买点及止损点">
+        <div class="cap">图 4－2　买入点 · 止损点</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="list">
+        <div class="item" data-a style="--i:3"><div class="n">1</div><div class="t">
+          <b>阻力线 15 元：一旦突破，即可考虑入场</b><br><span>止损定在 14.50 元或 14 元。永远记住只能亏小钱。</span></div></div>
+        <div class="item" data-a style="--i:4"><div class="n">2</div><div class="t">
+          <b>突破后应继续上升</b><br><span>若又跌穿回头，说明运动不正常，早先的穿越是假信号，可能是大户搞鬼。</span></div></div>
+        <div class="item" data-a style="--i:5"><div class="n">3</div><div class="t">
+          <b>止损被打掉后又回头，可以再入场</b><br><span>亏的钱等于买了保险，防止了亏大钱的可能。</span></div></div>
+      </div>
+      <div class="dash" data-a style="--i:6"></div>
+      <p class="small" data-a style="--i:7">关键前提：<b class="hl">突破时交易量必须增加</b>，否则突破没有多大意义。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 23 买点3 支撑反弹 / 倒头肩 -->
+<section class="slide" data-title="买点③ 支撑线反弹 / 倒头肩" data-chapter="买点 03">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">BUY 03 · FIG 4-3 / 4-5</div>
+    <h2 data-a style="--i:1">支撑线反弹与倒头肩：<em>止损放在线下</em></h2>
+  </div>
+  <div class="body" style="gap:38px">
+    <div class="col">
+      <div class="fig" data-a style="--i:2; height:336px">
+        <img src="assets/fig4-3.jpeg" alt="支撑线的买点及止损点">
+        <div class="cap">图 4－3　支撑线买点</div>
+      </div>
+      <p class="small" data-a style="--i:4; margin-top:40px">
+        股价一碰支撑线就反弹，有理由相信接近谷底。但买入必须在<b class="down">支撑线之下</b>定止损：跌穿支撑线，继续下跌的概率就大过上升。
+      </p>
+    </div>
+    <div class="col">
+      <div class="fig" data-a style="--i:3; height:336px">
+        <img src="assets/fig4-5.jpeg" alt="倒头肩买入点">
+        <div class="cap">图 4－5　倒头肩：操作法与阻力线相同</div>
+      </div>
+      <p class="small" data-a style="--i:5; margin-top:40px">
+        倒头肩的突破点买入，止损放在突破点之下。<b class="hl">正双肩不提供买的机会</b>，它标明的是卖点。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 24 买点4 A/B -->
+<section class="slide" data-title="买点④ A 点试探，B 点加码" data-chapter="买点 04">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">BUY 04 · FIG 4-6</div>
+    <h2 data-a style="--i:1">A 点是好买点，<em>B 点是更好的买点</em></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <div class="fig" data-a style="--i:2; height:370px">
+        <img src="assets/fig4-6.jpeg" alt="A点好买点 B点更好买点">
+        <div class="cap">图 4－6　A：好的买入点　B：更好的买入点</div>
+      </div>
+    </div>
+    <div class="col" style="flex:0 0 480px">
+      <div class="list">
+        <div class="item" data-a style="--i:3"><div class="n">A</div><div class="t">
+          <b>突破阻力线：先买 200–300 股</b><br><span>防备强势股不给回调机会，一过阻力线便一飞冲天。</span></div></div>
+        <div class="item" data-a style="--i:4"><div class="n">B</div><div class="t">
+          <b>回调后再破前高：把余下的买完</b><br><span>此时热钱已离场，市场真正看好这只股票。</span></div></div>
+        <div class="item" data-a style="--i:5"><div class="n">✓</div><div class="t">
+          <b>这也符合下注原则</b><br><span>对胜利的把握越大，下的注就越大。</span></div></div>
+      </div>
+      <div class="dash" data-a style="--i:6"></div>
+      <p class="small" data-a style="--i:7">没有交易量增加的突破，没有太大意义。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 25 买点5 假跌破 -->
+<section class="slide" data-title="买点⑤ 假跌破：十次九赚" data-chapter="买点 05">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">BUY 05 · FIG 4-7</div>
+    <h2 data-a style="--i:1">跌穿支撑又快速弹回，<em>极佳的买点</em></h2>
+  </div>
+  <div class="body">
+    <div class="col" style="flex:0 0 540px">
+      <div class="fig" data-a style="--i:2; height:352px">
+        <img src="assets/fig4-7.jpeg" alt="跌破支撑线反弹">
+        <div class="cap">图 4－7　跌破支撑线 → 迅速弹回</div>
+      </div>
+    </div>
+    <div class="col">
+      <p class="lead" data-a style="--i:3">
+        股价跌穿支撑线，<b class="hl">交易量大增，且很快弹回支撑线之上</b>——这是极佳的买入机会。
+      </p>
+      <div class="quote" data-a style="--i:4; font-size:22px;margin-top:22px">
+        “我自己碰到这样的机会，十次中有九次赚钱。”
+        <small>想象你是大户：先砸破支撑引发恐慌抛售，再大量吸纳。</small>
+      </div>
+      <div class="cards" data-a style="--i:5; margin-top:24px">
+        <div class="card red"><h3>关键：量</h3><p>跌破要放量，弹回要快。无量跌破，不接。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 26 选股三步 -->
+<section class="slide" data-title="选股三步 + 买哪一只" data-chapter="买点 06">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">BUY 06 · STOCK SELECTION</div>
+    <h2 data-a style="--i:1">先选大市，再选板块，最后选<em>龙头</em></h2>
+  </div>
+  <div class="body">
+    <div class="col" style="flex:0 0 380px">
+      <div class="list">
+        <div class="item" data-a style="--i:2"><div class="n">1</div><div class="t"><b>大市往哪走？</b><br><span>大市不好，什么都别买，安坐不动。</span></div></div>
+        <div class="item" data-a style="--i:3"><div class="n">2</div><div class="t"><b>哪个板块“牛劲”最足？</b><br><span>图形相似时，牛劲足的能升 100%，不足的辛苦升 20%。</span></div></div>
+        <div class="item" data-a style="--i:4"><div class="n">3</div><div class="t"><b>板块里的龙头或“特别小弟”</b><br><span>龙头老大，或有特别产品、专利的小公司。</span></div></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="figrow two" style="gap:26px">
+        <div class="fig" data-a style="--i:3; height:300px">
+          <img src="assets/fig4-8.jpeg" alt="阻力线下方蓄势">
+          <div class="cap">图 4－8　应选：入场者都有利润</div>
+        </div>
+        <div class="fig" data-a style="--i:4; height:300px">
+          <img src="assets/fig4-9.jpeg" alt="高位跌下来的股票">
+          <div class="cap">图 4－9　不选：上方全是套牢盘</div>
+        </div>
+      </div>
+      <p class="small" data-a style="--i:5; margin-top:38px">
+        很多人在 20 元之上被套牢很久，一有解套机会就赶快跑。图 4－8 的持股者都有利润，上升阻力小得多。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 27 蓄劲 -->
+<section class="slide" data-title="蓄劲越久，阻力越小" data-chapter="买点 07">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">BUY 07 · FIG 4-10 / 4-11</div>
+    <h2 data-a style="--i:1">蓄劲期越久，<em>上升阻力越小</em></h2>
+  </div>
+  <div class="body" style="gap:40px">
+    <div class="col">
+      <div class="fig" data-a style="--i:2; height:320px">
+        <img src="assets/fig4-10.jpeg" alt="蓄劲3个月">
+        <div class="cap">图 4－10　蓄劲期：3 个月</div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="fig" data-a style="--i:3; height:320px">
+        <img src="assets/fig4-11.jpeg" alt="蓄劲半年">
+        <div class="cap">图 4－11　蓄劲期：半年　← 选它</div>
+      </div>
+    </div>
+    <div class="col" style="flex:0 0 330px;justify-content:center">
+      <p class="lead" data-a style="--i:4; font-size:17px">
+        被套牢是极其不愉快的经历，很多人撑不住就割肉了。
+      </p>
+      <p class="lead" data-a style="--i:5; font-size:17px;margin-top:16px">
+        蓄劲期越久，被套牢又没割肉的投资者就越少，上升阻力也越小。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 28 买入清单 -->
+<section class="slide" data-title="买入八条" data-chapter="买点 · 清单">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">CHECKLIST · BUY</div>
+    <h2 data-a style="--i:1">买入前，把这<em>八条</em>过一遍</h2>
+  </div>
+  <div class="body" style="gap:20px">
+    <div class="col">
+      <div class="list" style="gap:13px">
+        <div class="item" data-a style="--i:1"><div class="n">1</div><div class="t">买入前一定要看走势图 —— 它是大众投资心理的反映。</div></div>
+        <div class="item" data-a style="--i:2"><div class="n">2</div><div class="t">先定好止损点，搞清楚你最多愿亏多少钱。切记照办。</div></div>
+        <div class="item" data-a style="--i:3"><div class="n">3</div><div class="t">选择临界点 —— 你不可能每次正确，入场胜率要大过失败概率。</div></div>
+        <div class="item" data-a style="--i:4"><div class="n">4</div><div class="t">最好在升势或突破阻力线、准备开始升势的时候买入。</div></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="list" style="gap:13px">
+        <div class="item" data-a style="--i:5"><div class="n">5</div><div class="t"><b>绝不要在跌势时入市。</b></div></div>
+        <div class="item" data-a style="--i:6"><div class="n">6</div><div class="t">别把“股票已跌得很低了”当成买入理由 —— 你不知道它还会跌多少。</div></div>
+        <div class="item" data-a style="--i:7"><div class="n">7</div><div class="t">别把“好消息”或“专家推荐”当成买入理由，尤其消息公布前已升了一大截。</div></div>
+        <div class="item" data-a style="--i:8"><div class="n">8</div><div class="t"><b>记住这些要点，点点照办。</b></div></div>
+      </div>
+      <p class="small" data-a style="--i:9; margin-top:26px">
+        这八条不是选股技巧，而是纪律。技巧可以慢慢学，纪律只能马上守。
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 29 divider 卖点 -->
+<section class="slide divider" data-title="四 · 卖点" data-chapter="第四部分">
+  <div class="bignum" data-a style="--i:0">04</div>
+  <h2 data-a style="--i:1">何时卖股票</h2>
+  <div class="en" data-a style="--i:2">WHERE TO SELL</div>
+  <svg class="divChart" viewBox="0 0 520 260" fill="none">
+    <defs><linearGradient id="dgrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9a86a" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#c9a86a" stop-opacity="0"/></linearGradient></defs>
+    <path class="fill" d="M0 210 L60 190 L110 200 L160 160 L210 176 L260 128 L310 146 L360 100 L410 118 L470 64 L520 40 L520 260 L0 260 Z"/>
+    <path d="M0 210 L60 190 L110 200 L160 160 L210 176 L260 128 L310 146 L360 100 L410 118 L470 64 L520 40"/>
+  </svg>
+  <div class="bar"></div>
+  <div class="pts" data-a style="--i:3"><span>保本第一</span><span>亏小钱</span><span>危险信号</span><span>技术卖点</span><span>移动止损</span></div>
+</section>
+
+<!-- 30 卖点原则 -->
+<section class="slide" data-title="卖点的总原则" data-chapter="卖点 · 原则">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">SELL · PRINCIPLE</div>
+    <h2 data-a style="--i:1">最简单的方法：<em>问自己愿不愿现在买</em></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <div class="quote" data-a style="--i:2; font-size:30px">
+        “我愿此时买进这只股票吗？”<br>如果答案是否定的，你就可以考虑卖掉它。
+        <small>《炒股的智慧》· 何时卖股票</small>
+      </div>
+      <p class="lead" data-a style="--i:3; margin-top:28px;font-size:17px">
+        不要试图寻找股票的最高点，你永远不知股票会升多高。一个大走势，头和尾都难抓到，
+        <b class="hl">能抓到中间 70% 就算很好的成绩</b>。
+      </p>
+    </div>
+    <div class="col" style="flex:0 0 430px">
+      <div class="cards" style="gap:14px">
+        <div class="card green" data-a style="--i:3"><h3>保本第一</h3><p>股价超出你的入货点，就在进价之上定个止损点。赚钱的先决条件是不亏钱。</p></div>
+        <div class="card green" data-a style="--i:4"><h3>亏小钱</h3><p>止损 10% 或更小，任何情况下不超过 20%。条件允许时，越小越好。</p></div>
+        <div class="card" data-a style="--i:5"><h3>别让利润变成亏损</h3><p>10 元进、涨到 12 元，止损应抬到 11 元，而不是等它跌回 9 元才割肉。</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 31 暴利 + 量增价不升 -->
+<section class="slide" data-title="危险信号：暴利转头 / 量增价不升" data-chapter="卖点 01">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">SELL 01 · DANGER SIGNALS</div>
+    <h2 data-a style="--i:1">两个必须离场的<em>危险信号</em></h2>
+  </div>
+  <div class="body" style="gap:40px">
+    <div class="col">
+      <div class="fig" data-a style="--i:2; height:300px">
+        <img src="assets/fig4-16.jpeg" alt="两周从20升到40">
+        <div class="cap">图 4－16　两周 20 → 40 元</div>
+      </div>
+      <h3 data-a style="--i:4; margin-top:40px;font-size:18px;color:var(--ink)">遇有暴利，拿了再说</h3>
+      <p class="small" data-a style="--i:5">第一天转头（收盘低于开盘）就卖掉。这种暴升常是短期到顶的信号，是在吸引最后的傻瓜入场。</p>
+    </div>
+    <div class="col">
+      <div class="fig" data-a style="--i:3; height:300px">
+        <img src="assets/fig4-17.jpeg" alt="量增价不升">
+        <div class="cap">图 4－17　交易量增加，股价却不升</div>
+      </div>
+      <h3 data-a style="--i:6; margin-top:40px;font-size:18px;color:var(--ink)">小心量增价不升</h3>
+      <p class="small" data-a style="--i:7">有人趁这个机会在出货。这通常是股票到顶的信号，起码短期内如此。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 32 技术卖点 -->
+<section class="slide" data-title="技术卖点：三个位置" data-chapter="卖点 02">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">SELL 02 · FIG 4-12 / 4-13 / 4-14</div>
+    <h2 data-a style="--i:1">卖点也是<em>临界点</em></h2>
+  </div>
+  <div class="figrow" style="margin-top:2px">
+    <div class="fig" data-a style="--i:2; height:314px"><img src="assets/fig4-12.jpeg" alt="双肩卖出点">
+      <div class="cap">图 4－12　双肩：跌破颈线</div></div>
+    <div class="fig" data-a style="--i:3; height:314px"><img src="assets/fig4-13.jpeg" alt="跌破支撑卖出点">
+      <div class="cap">图 4－13　跌破支撑线</div></div>
+    <div class="fig" data-a style="--i:4; height:314px"><img src="assets/fig4-14.jpeg" alt="跌破平均线卖出点">
+      <div class="cap">图 4－14　跌破平均线</div></div>
+  </div>
+  <div class="dash" data-a style="--i:5; margin-top:36px"></div>
+  <p class="lead" data-a style="--i:6; font-size:16.5px">
+    这些卖点都是投资大众对股价重新评估的点。图 4－14 的特点是股价穿过平均线：平均线是走势的标志，一旦穿过，你有理由提问 —— 这个走势会继续吗？
+    <b class="hl">卖点不是死的</b>，下一页看怎样改进。
+  </p>
+</section>
+
+<!-- 33 卖点优化：图4-15 -->
+<section class="slide" data-title="卖点优化：第二个波峰" data-chapter="卖点 03">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">SELL 03 · FIG 4-12 vs 4-15</div>
+    <h2 data-a style="--i:1">把卖点移到<em>第二个波峰附近</em></h2>
+  </div>
+  <div class="body" style="gap:36px">
+    <div class="col">
+      <div class="fig" data-a style="--i:2; height:250px"><img src="assets/fig4-12.jpeg" alt="原卖点：跌破颈线">
+        <div class="cap">图 4－12　原先的卖点：跌破颈线就走</div></div>
+    </div>
+    <div class="col">
+      <div class="fig" data-a style="--i:3; height:250px"><img src="assets/fig4-15.jpeg" alt="改进后：第二个波峰附近卖出">
+        <div class="cap">图 4－15　改进后：卖在第二个波峰附近</div></div>
+    </div>
+    <div class="col" style="flex:0 0 330px;justify-content:center">
+      <p class="lead" data-a style="--i:4; font-size:17px">
+        卖出点并非只有这几个，这些典型的临界点都可以在实战中修正。
+      </p>
+      <div class="list" style="margin-top:22px">
+        <div class="item" data-a style="--i:5"><div class="n">1</div><div class="t">
+          把卖点移到<b>第二个波峰附近</b>，多吃一段利润</div></div>
+        <div class="item" data-a style="--i:6"><div class="n">2</div><div class="t">
+          若股价<b>再次穿越阻力线</b>，你就再买入</div></div>
+        <div class="item" data-a style="--i:7"><div class="n">3</div><div class="t">
+          资金总在<b>盈利机会最大</b>时留在场内</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="small" data-a style="--i:8; margin-top:26px">
+    中心点只有一个：只有在盈利机会大过亏损机会时，才让资金留在场内。临界卖出点需要你在实践中自己去找。
+  </p>
+</section>
+
+<!-- 33 卖点优化 + 移动止损 -->
+<section class="slide" data-title="移动止损：让利润奔跑" data-chapter="卖点 04">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">SELL 04 · FIG 4-18</div>
+    <h2 data-a style="--i:1">移动止损：<em>把卖点一格格往上抬</em></h2>
+  </div>
+  <div class="body">
+    <div class="col" style="flex:0 0 560px">
+      <div class="fig" data-a style="--i:2; height:365px">
+        <img src="assets/fig4-18.jpeg" alt="移动止损 A到E">
+        <div class="cap">图 4－18　止损点：A → B → C → D → E</div>
+      </div>
+    </div>
+    <div class="col">
+      <p class="lead" data-a style="--i:3">
+        买入后若开始正常的升势，它应一浪高过一浪。把止损点放在<b class="hl">每个波浪的浪谷</b>，随波浪上翻，卖点由 A 移到 B、C、D、E。
+      </p>
+      <div class="list" style="margin-top:24px">
+        <div class="item" data-a style="--i:4"><div class="n">✓</div><div class="t">不会在升势时过早离场</div></div>
+        <div class="item" data-a style="--i:5"><div class="n">✓</div><div class="t">情绪波动很小，不用天天判断</div></div>
+        <div class="item" data-a style="--i:6"><div class="n">✓</div><div class="t">抓不到头尾，但抓住中间大部分</div></div>
+      </div>
+      <div class="dash" data-a style="--i:7"></div>
+      <p class="small" data-a style="--i:7">这是不能全时专职炒股的人最常用的方法。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 34 卖出清单 -->
+<section class="slide" data-title="卖出清单" data-chapter="卖点 · 清单">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">CHECKLIST · SELL</div>
+    <h2 data-a style="--i:1">该卖的时候，<em>当机立断</em></h2>
+  </div>
+  <table class="matrix" data-a style="--i:2">
+    <thead><tr><th class="c-sig">信号</th><th>含义</th><th class="c-act">动作</th></tr></thead>
+    <tbody>
+    <tr><td>跌破买入当天最低点</td><td>入场判断已被证明错误</td><td class="r">止损离场</td></tr>
+    <tr><td>跌破止损位 / 支撑线</td><td>运动不正常，升势被否定</td><td class="r">立即卖出</td></tr>
+    <tr><td>暴升后第一天转头</td><td>短期到顶，最后的傻瓜已入场</td><td class="r">拿了再说</td></tr>
+    <tr><td>量增价不升</td><td>有人趁机出货</td><td class="r">减仓 / 离场</td></tr>
+    <tr><td>跌破 200 天平均线</td><td>大趋势可能转向</td><td class="r">离场</td></tr>
+    <tr><td>说不出为什么还持有</td><td>胜算只剩 50%</td><td class="r">卖掉</td></tr>
+    </tbody>
+  </table>
+  <p class="small" data-a style="--i:3; margin-top:24px">
+    有疑问的时候，离场！手头没有这只股票，就别买；手头有，就卖掉。
+  </p>
+</section>
+
+<!-- 35 divider 系统 -->
+<section class="slide divider" data-title="五 · 系统与心法" data-chapter="第五部分">
+  <div class="bignum" data-a style="--i:0">05</div>
+  <h2 data-a style="--i:1">系统与心法</h2>
+  <div class="en" data-a style="--i:2">SYSTEM &amp; MIND</div>
+  <svg class="divChart" viewBox="0 0 520 260" fill="none">
+    <defs><linearGradient id="dgrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9a86a" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#c9a86a" stop-opacity="0"/></linearGradient></defs>
+    <path class="fill" d="M0 210 L60 190 L110 200 L160 160 L210 176 L260 128 L310 146 L360 100 L410 118 L470 64 L520 40 L520 260 L0 260 Z"/>
+    <path d="M0 210 L60 190 L110 200 L160 160 L210 176 L260 128 L310 146 L360 100 L410 118 L470 64 L520 40"/>
+  </svg>
+  <div class="bar"></div>
+  <div class="pts" data-a style="--i:3"><span>定位好方法</span><span>系统工程</span><span>善战者无赫赫之功</span><span>学股四阶段</span></div>
+</section>
+
+<!-- 36 定位 -->
+<section class="slide" data-title="定位好方法，持之以恒" data-chapter="系统 01">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">SYSTEM 01</div>
+    <h2 data-a style="--i:1">方法没有对错，<em>适合你的才是好方法</em></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <p class="lead" data-a style="--i:2">
+        可以顺势交易，可以回调抢反弹，可以炒高低，也可以跌势抄底。但实际操作中，你只能选择一到两种合适自己的方法。
+      </p>
+      <div class="cards c2" data-a style="--i:3; margin-top:28px">
+        <div class="card"><h3>个性急</h3><p>别选做长线，可以做短炒；看分钟格、小时格。</p></div>
+        <div class="card"><h3>个性悠</h3><p>别专注短炒，用日线、周线做中长线。</p></div>
+      </div>
+      <p class="small" data-a style="--i:4; margin-top:22px">
+        图还是这些图，标注不同的时间段，就能满足不同的操作风格。
+      </p>
+    </div>
+    <div class="col" style="flex:0 0 420px">
+      <div class="quote" data-a style="--i:3; font-size:20px">
+        “做趋势的人多数死在震荡里；做盘整的人多数死在趋势里；做短线的人多数死在暴拉里；有方法的人多数死在执行里。”
+        <small>股市流传的说法，不严谨，但很形象</small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 37 善战者 -->
+<section class="slide" data-title="善战者无赫赫之功" data-chapter="系统 02">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">SYSTEM 02</div>
+    <h2 data-a style="--i:1">善战者，<em>无赫赫之功</em></h2>
+  </div>
+  <div class="body">
+    <div class="col">
+      <div class="quote" data-a style="--i:2; font-size:24px">
+        股市的仗是打不完的，什么时候想开战都有仗打。不要一天到晚想打大战、打歼灭战、行险斗狠。
+        <small>善战者集小胜为大胜，善炒股者集小赢为大赢</small>
+      </div>
+      <div class="stats" data-a style="--i:3; margin-top:36px">
+        <div class="stat"><div class="v" style="font-size:44px">21.5<small>%</small></div><div class="l">巴菲特年化（1965–2005）</div></div>
+        <div class="stat"><div class="v" style="font-size:44px">12<small>%</small></div><div class="l">麦道夫许诺的稳定年回报</div></div>
+        <div class="stat"><div class="v" style="font-size:44px">3</div><div class="l">利物莫一生破产次数</div></div>
+      </div>
+    </div>
+    <div class="col" style="flex:0 0 420px">
+      <div class="card big" data-a style="--i:4">
+        <span class="k">结硬寨 · 打呆战</span>
+        <p style="font-size:15px;line-height:2;color:#4a5058">
+          曾国藩用“结硬寨，打呆战”剿灭太平天国：<br>
+          先深壕高垒保护自己，尽量不受损失；<br>
+          不心存侥幸，有多少实力打多大的战。
+        </p>
+        <div class="dash" style="margin:16px 0"></div>
+        <p style="font-size:14px;line-height:1.9;color:#6d747c">
+          连续的 100% 盈利，只要一次 100% 亏损就一无所有。复利，才是资产累积最强大的武器。
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 38 学股四阶段 -->
+<section class="slide" data-title="学股的四个阶段" data-chapter="系统 03">
+  <div class="head">
+    <div class="kicker" data-a style="--i:0">SYSTEM 03 · LEARNING CURVE</div>
+    <h2 data-a style="--i:1">从蛮干到久赌必赢，约需<em>六年</em></h2>
+  </div>
+  <div class="body body-stack">
+    <div class="cards c4">
+      <div class="card" data-a style="--i:2"><span class="k">STAGE 01</span><h3>蛮干</h3>
+        <p>买时不知为何买，卖时不知为何卖。不贪，不怕，绝不肯止损。80% 的股民卡在这里。</p></div>
+      <div class="card" data-a style="--i:3"><span class="k">STAGE 02</span><h3>摸索</h3>
+        <p>知道要止损、要让利润奔跑，但不知怎么止、让它跑多远，规则时灵时不灵。</p></div>
+      <div class="card" data-a style="--i:4"><span class="k">STAGE 03</span><h3>体验风险</h3>
+        <p>不亏上一两次大钱，不会真正明白什么叫风险，也不会真正看懂行规。</p></div>
+      <div class="card red" data-a style="--i:5"><span class="k">STAGE 04</span><h3>久赌必赢</h3>
+        <p>对亏钱赚钱不再有情绪波动，只专注在正确的时间做正确的事，利润随之而来。</p></div>
+    </div>
+    <div class="dash" data-a style="--i:6; margin:34px 0 26px"></div>
+    <p class="lead" data-a style="--i:7; text-align:center;font-size:18px">
+      “在忍无可忍的时候，再忍一忍。”—— 成功的秘诀不外乎此。
+    </p>
+  </div>
+</section>
+
+<!-- 39 结尾 -->
+<section class="slide cover" data-title="结语 · 一页带走" data-chapter="结语">
+  <div class="kicker" data-a style="--i:0">THE LAST PAGE</div>
+  <h1 data-a style="--i:1; font-size:54px;line-height:1.4">截短亏损，让利润奔跑<br><span class="thin">买点即止损点，卖点即临界点</span></h1>
+  <div class="rule" style="margin:22px 0"></div>
+  <div class="cards c4 cards-wide" data-a style="--i:2; margin-top:8px">
+    <div class="card red"><h3>买</h3><p>只在升势、突破、放量时入场。</p></div>
+    <div class="card green"><h3>止损</h3><p>亏小钱，5%–10%，上限 20%。</p></div>
+    <div class="card"><h3>拿住</h3><p>运动正常就不动，等危险信号。</p></div>
+    <div class="card"><h3>卖</h3><p>危险信号、跌破止损、势尽即走。</p></div>
+  </div>
+  <p class="small" data-a style="--i:3; margin-top:34px;letter-spacing:.2em">
+    夹着尾巴炒股　·　败而不倒，追求卓越
+  </p>
+</section>
+
+</div>
+
+<div id="chrome">
+  <div id="chapter"></div>
+  <div id="pageNo"><b>01</b> / 39</div>
+  <div id="nav">
+    <button id="btnMenu" title="总览 (G)">☰</button>
+    <button id="btnPrev" title="上一页 (←)">‹</button>
+    <button id="btnNext" title="下一页 (→)">›</button>
+    <button id="btnAuto" title="自动播放">▶</button>
+  </div>
+</div>
+<div id="hint">点击图表可放大　·　← → 翻页　·　G 总览　·　F 全屏</div>
+
+<div id="menu">
+  <h4>目录 · CONTENTS</h4>
+  <div class="grid" id="menuGrid"></div>
+</div>
+
+<script>
+(function(){
+  if(location.search.includes('static')) document.body.classList.add('static');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const stage = document.getElementById('stage');
+  const bar = document.getElementById('bar');
+  const pageNo = document.getElementById('pageNo');
+  const chapter = document.getElementById('chapter');
+  const menu = document.getElementById('menu');
+  const menuGrid = document.getElementById('menuGrid');
+  const hint = document.getElementById('hint');
+  let idx = 0, autoTimer = null, autoOn = false;
+
+  // scale stage to viewport；小屏改用纵向滚动布局
+  const mq = window.matchMedia('(max-width: 900px), (max-height: 520px)');
+  function fit(){
+    const mobile = mq.matches;
+    document.body.classList.toggle('mobile', mobile);
+    if(mobile){ stage.style.removeProperty('--s'); return; }
+    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720) * 0.965;
+    stage.style.setProperty('--s', s);
+  }
+  if(mq.addEventListener) mq.addEventListener('change', fit);
+  window.addEventListener('resize', fit);
+  window.addEventListener('orientationchange', fit);
+  // 兜底：某些环境（模拟器、嵌入面板）只触发 resize 不触发媒体查询事件
+  let lastMobile = null;
+  setInterval(() => {
+    const m = mq.matches;
+    if(m !== lastMobile){ lastMobile = m; fit(); }
+  }, 400);
+  fit();
+
+  pages();
+  function pages(){
+    const total = String(slides.length).padStart(2,'0');
+    pageNo.innerHTML = '<b>' + String(idx+1).padStart(2,'0') + '</b> / ' + total;
+    document.title = (slides[idx].dataset.title || '炒股的智慧') + ' · 炒股的智慧';
+    chapter.textContent = slides[idx].dataset.chapter || '';
+  }
+
+  // 切换到第 n 页（只改画面，不动地址栏）
+  function show(n){
+    if(n < 0 || n >= slides.length || n === idx) return;
+    slides[idx].classList.remove('on');
+    idx = n;
+    const el = slides[idx];
+    el.classList.add('on');
+    // 强制重启动画
+    el.querySelectorAll('[data-a]').forEach(node => {
+      node.style.animation = 'none';
+      void node.offsetWidth;
+      node.style.animation = '';
+    });
+    bar.style.width = ((idx + 1) / slides.length * 100) + '%';
+    pages();
+    document.querySelectorAll('#menu .mi').forEach((m,i)=>m.classList.toggle('cur', i===idx));
+    if(document.body.classList.contains('mobile')) window.scrollTo(0, 0);
+  }
+
+  // 地址栏记录当前页：#p页码
+  function urlOf(n){ return '#p' + (n + 1); }
+  function pageFromUrl(){
+    const h = location.hash.match(/^#p(\d+)$/);
+    if(h) return Math.min(slides.length, Math.max(1, parseInt(h[1], 10))) - 1;
+    const g = location.search.match(/goto=(\d+)/);
+    if(g) return Math.min(slides.length, Math.max(1, parseInt(g[1], 10))) - 1;
+    return null;
+  }
+  // push: 写入新历史记录；replace: 只替换当前记录（自动播放时用，避免刷屏）
+  function go(n, mode){
+    if(n < 0 || n >= slides.length || n === idx) return;
+    show(n);
+    try{
+      if(mode === 'replace') history.replaceState({p: idx}, '', urlOf(idx));
+      else history.pushState({p: idx}, '', urlOf(idx));
+    }catch(e){ /* file:// 下个别浏览器可能限制，忽略 */ }
+  }
+  function next(mode){ go(idx + 1, mode); }
+  function prev(){ go(idx - 1); }
+
+  // 浏览器前进 / 后退
+  window.addEventListener('popstate', e => {
+    const n = (e.state && typeof e.state.p === 'number') ? e.state.p : pageFromUrl();
+    if(n !== null) show(n);
+  });
+  window.addEventListener('hashchange', () => {
+    const n = pageFromUrl();
+    if(n !== null && n !== idx) show(n);
+  });
+
+  // menu
+  slides.forEach((s, i) => {
+    const d = document.createElement('div');
+    d.className = 'mi' + (i===0?' cur':'');
+    d.innerHTML = '<div class="no">' + String(i+1).padStart(2,'0') + '</div><div class="ti">' +
+      (s.dataset.title || '') + '</div>';
+    d.onclick = () => { menu.classList.remove('on'); go(i); };
+    menuGrid.appendChild(d);
+  });
+
+  function toggleMenu(){ menu.classList.toggle('on'); }
+
+  // controls
+  document.getElementById('btnNext').onclick = next;
+  document.getElementById('btnPrev').onclick = prev;
+  document.getElementById('btnMenu').onclick = toggleMenu;
+  const btnAuto = document.getElementById('btnAuto');
+  btnAuto.onclick = () => {
+    autoOn = !autoOn;
+    btnAuto.textContent = autoOn ? '❚❚' : '▶';
+    btnAuto.style.background = autoOn ? 'var(--gold)' : '';
+    btnAuto.style.color = autoOn ? '#111' : '';
+    if(autoOn){ autoTimer = setInterval(()=>{ if(idx >= slides.length-1){ stopAuto(); } else next('replace'); }, 9000); }
+    else stopAuto();
+  };
+  function stopAuto(){
+    autoOn = false; clearInterval(autoTimer); autoTimer = null;
+    btnAuto.textContent = '▶'; btnAuto.style.background=''; btnAuto.style.color='';
+  }
+
+  // keyboard
+  document.addEventListener('keydown', e => {
+    if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); next(); }
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); prev(); }
+    else if(e.key === 'Home'){ go(0); }
+    else if(e.key === 'End'){ go(slides.length-1); }
+    else if(e.key === 'g' || e.key === 'G'){ toggleMenu(); }
+    else if(e.key === 'f' || e.key === 'F'){
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+      else document.exitFullscreen();
+    }
+    else if(e.key === 'Escape'){ menu.classList.remove('on'); }
+  });
+
+  // click / swipe
+  let x0 = null, y0 = null;
+  document.addEventListener('touchstart', e => {
+    if(window.__lbOpen) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+  }, {passive:true});
+  document.addEventListener('touchend', e => {
+    if(x0 === null || window.__lbOpen) { x0 = null; return; }
+    const dx = e.changedTouches[0].clientX - x0;
+    const dy = e.changedTouches[0].clientY - y0;
+    if(Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)){ dx < 0 ? next() : prev(); }
+    x0 = null;
+  }, {passive:true});
+
+  // wheel (throttled)
+  let wheelLock = false;
+  window.addEventListener('wheel', e => {
+    if(menu.classList.contains('on') || window.__lbOpen) return;
+    if(wheelLock) return;
+    if(Math.abs(e.deltaY) < 25) return;
+    wheelLock = true;
+    setTimeout(()=>wheelLock=false, 750);
+    e.deltaY > 0 ? next() : prev();
+  }, {passive:true});
+
+  // fade hint
+  setTimeout(()=>{ hint.style.opacity = 0; }, 6000);
+
+  // 初始化：按地址栏（#p页码 或 ?goto=页码）定位，并把当前页写进地址栏
+  const start = pageFromUrl();
+  if(start !== null && start !== 0){
+    slides[0].classList.remove('on');
+    idx = start;
+    slides[start].classList.add('on');
+  }
+  bar.style.width = ((idx + 1) / slides.length * 100) + '%';
+  pages();
+  document.querySelectorAll('#menu .mi').forEach((x,i)=>x.classList.toggle('cur', i===idx));
+  try{ history.replaceState({p: idx}, '', urlOf(idx)); }catch(e){}
+})();
+</script>
+
+<script>
+/* 图片放大查看器：点击任意图表可放大、缩放、左右切换 */
+(function(){
+  const imgs = Array.from(document.querySelectorAll('.slide img'));
+  if(!imgs.length) return;
+  const lb = document.createElement('div');
+  lb.id = 'lightbox';
+  lb.setAttribute('role','dialog');
+  lb.setAttribute('aria-label','图片放大查看');
+  lb.innerHTML =
+    '<button class="lb-close" aria-label="关闭">×</button>' +
+    '<button class="lb-prev" aria-label="上一张">‹</button>' +
+    '<div class="lb-stage"><img id="lbImg" alt=""><div class="lb-cap"></div></div>' +
+    '<button class="lb-next" aria-label="下一张">›</button>' +
+    '<div class="lb-count"></div>' +
+    '<div class="lb-tip">点击图片缩放 · ← → 切换 · Esc 关闭</div>';
+  document.body.appendChild(lb);
+  const big = lb.querySelector('#lbImg');
+  const cap = lb.querySelector('.lb-cap');
+  const count = lb.querySelector('.lb-count');
+  let i = 0, open = false, zoom = false;
+  window.__lbOpen = false;
+
+  function captionOf(img){
+    const fig = img.closest('.fig');
+    const c = fig && fig.querySelector('.cap');
+    return (c ? c.textContent : (img.getAttribute('alt') || '')).trim();
+  }
+  function show(n){
+    i = (n + imgs.length) % imgs.length;
+    const src = imgs[i];
+    big.classList.remove('zoom'); zoom = false;
+    big.src = src.getAttribute('src');
+    big.alt = src.getAttribute('alt') || '';
+    big.style.transformOrigin = 'center center';
+    cap.textContent = captionOf(src);
+    count.textContent = String(i+1).padStart(2,'0') + ' / ' + String(imgs.length).padStart(2,'0');
+  }
+  function openAt(n){
+    show(n); open = true; window.__lbOpen = true;
+    lb.classList.add('on'); document.body.classList.add('lb-open');
+  }
+  function close(){
+    open = false; window.__lbOpen = false;
+    lb.classList.remove('on'); document.body.classList.remove('lb-open');
+  }
+  function step(d){ show(i + d); }
+
+  // 打开：点击幻灯片里的任意图片
+  document.getElementById('stage').addEventListener('click', e => {
+    const img = e.target.closest('.slide img');
+    if(!img) return;
+    e.preventDefault();
+    openAt(imgs.indexOf(img));
+  });
+
+  // 关闭：按钮 / 点背景
+  lb.addEventListener('click', e => {
+    if(e.target === lb || e.target.classList.contains('lb-stage') || e.target.classList.contains('lb-close')) close();
+  });
+  lb.querySelector('.lb-prev').addEventListener('click', e => { e.stopPropagation(); step(-1); });
+  lb.querySelector('.lb-next').addEventListener('click', e => { e.stopPropagation(); step(1); });
+
+  // 点击图片：以点击位置为中心放大 / 还原
+  big.addEventListener('click', e => {
+    e.stopPropagation();
+    zoom = !zoom;
+    if(zoom){
+      const r = big.getBoundingClientRect();
+      const px = ((e.clientX - r.left) / r.width) * 100;
+      const py = ((e.clientY - r.top) / r.height) * 100;
+      big.style.transformOrigin = px.toFixed(1) + '% ' + py.toFixed(1) + '%';
+    }
+    big.classList.toggle('zoom', zoom);
+  });
+
+  // 键盘：捕获阶段拦截，避免同时触发翻页
+  document.addEventListener('keydown', e => {
+    if(!open) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if(e.key === 'Escape') close();
+    else if(e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+    else if(e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
+  }, true);
+
+  // 触摸：左右滑动切换
+  let sx = null, sy = null;
+  lb.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive:true});
+  lb.addEventListener('touchend', e => {
+    if(sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+    sx = null;
+  }, {passive:true});
+})();
+</script>
+</body>
+</html>
